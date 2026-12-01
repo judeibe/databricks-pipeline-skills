@@ -28,7 +28,7 @@ npx skills add judeibe/databricks-pipeline-skills --list
 
 ## Databricks product skills
 
-These skills hold the architecture decisions and route to the official Databricks product skills (`databricks-pipelines`, `databricks-jobs`, `databricks-dabs` and others) for exact API and CLI syntax. Install those with the [Databricks CLI](https://docs.databricks.com/aws/en/agent-skills):
+These skills hold the architecture decisions and rely on the official Databricks product skills (`databricks-pipelines`, `databricks-jobs`, `databricks-dabs` and others) for exact API and CLI syntax. Install those with the [Databricks CLI](https://docs.databricks.com/aws/en/agent-skills):
 
 ```bash
 # all detected coding agents
@@ -53,7 +53,7 @@ If you installed the deprecated AI Dev Kit skills, uninstall them first to avoid
 skills/
   data-pipeline-architect/
     SKILL.md
-    references/  templates/  examples/
+    references/  templates/  examples/   (templates/canonical-example.md scaffolds a team's own example)
   data-pipeline-review/
     SKILL.md
     references/  templates/

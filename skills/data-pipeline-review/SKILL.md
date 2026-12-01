@@ -14,28 +14,13 @@ This skill is the review counterpart to `data-pipeline-architect`, which designs
 
 ## Prerequisites
 
-1. Load **`databricks-core`** first (CLI, auth, bundles).
-2. **Never auto-select a CLI profile.** List them (`databricks auth profiles`), let the user choose, and pass `--profile <name>` on every command (each Bash call is a separate shell).
-3. A code-only review needs no profile. Anything that reads the workspace (event log, system tables, `bundle validate`, `jobs get-run`) does.
-4. Load the product skills the surface touches (routing table) before judging against them.
+1. Load **`databricks-core`** first and follow its CLI, auth and profile rules. **Never auto-select a profile**; the user chooses, and every command passes `--profile`.
+2. A code-only review needs no profile. Anything that reads the workspace (event log, system tables, `bundle validate`, `jobs get-run`) does.
+3. Load the Databricks product skill for each surface under review before judging against it.
 
 ## Skill routing
 
-| Concern | Load |
-|---|---|
-| Datasets, Auto CDC, Auto Loader, expectations | `databricks-pipelines` |
-| Plain Structured Streaming | `databricks-spark-structured-streaming` |
-| Jobs, tasks, triggers, retries, repair, notifications | `databricks-jobs` |
-| Bundle files, targets, variables, permissions, deploy | `databricks-dabs` |
-| Compute, `performance_target`, classic blockers | `databricks-serverless` (`databricks-serverless-migration` for existing jobs) |
-| Catalogs, grants, masks, tags, lineage, system tables, data profiling | `databricks-unity-catalog` |
-| Managed ingestion, push ingestion | `databricks-lakeflow-connect`, `databricks-zerobus-ingest` |
-| Training, registry, features, batch scoring | `databricks-ml-training` |
-| Endpoint rollout, readiness, traffic | `databricks-model-serving` (`databricks-unity-gateway` for Unity Gateway) |
-| Model and agent evaluation gates | `databricks-mlflow-evaluation` |
-| Running code, local setup, SDK | `databricks-execution-compute`, `databricks-setup-local`, `databricks-python-sdk` |
-| Bad-row test data | `databricks-synthetic-data-gen` |
-| Anything else | `databricks-docs` |
+Pick product skills by their own descriptions (`databricks aitools list` shows what is installed). For anything not covered, use `databricks-docs`.
 
 Fix guidance for designs lives in the `data-pipeline-architect` skill (its idempotency, orchestration, data-quality, schema-evolution and governance-and-observability references). Use it when installed; the checks below stand alone.
 
@@ -54,6 +39,14 @@ Open only the reference that matches the surface under review.
 Report format: `templates/review-report.md`.
 
 ## Procedure
+
+### 0. Read project context and classify findings
+
+Look for the repo's own architecture notes (`ARCHITECTURE.md`, `docs/`, `README`, `AGENTS.md` or `CLAUDE.md`): layer names, orchestrator, compute policy, and a canonical pipeline example (the architect skill's `templates/canonical-example.md` format). Review against them.
+
+- **Invariants** (idempotent writes on retry, explicit grain and keys, backfill and repair safety, quality gates that stop promotion, no destructive default) can be **blocker**, **major** or **minor**.
+- **Stack defaults** (serverless, bundles, medallion naming, SDP, UC volumes, Lakeflow Jobs as orchestrator) are at most **minor** when the project documents a different choice or a named blocker, and are not findings at all when that choice does not break an invariant. Say what the project chose in the report.
+- Without project context, apply the defaults and state that you did.
 
 ### 1. Discover the Databricks surface
 
@@ -125,11 +118,12 @@ Pipeline sizing: a triggered update runs at most 16 dataset updates in parallel.
 
 ### 6. Check compute and deployment
 
-- Serverless by default; classic only with a named blocker (R/Scala cells, custom images, OS packages, custom JARs, required runtime or instance). `performance_target` fits the SLA (`STANDARD` unless a deadline or a person is waiting).
+- Serverless by default (a stack default); classic only with a named blocker (R/Scala cells, custom images, OS packages, custom JARs, GPU or ML training, required runtime or instance) or one the project documents. `performance_target` fits the SLA (`STANDARD` unless a deadline or a person is waiting).
 - Script, wheel and JAR tasks use a job-level `environments` block with a pinned version and pinned dependencies.
 - Production targets run as a **service principal** (`run_as`), not a person; `workspace.root_path` is set and is not `/Workspace/Shared`.
 - Catalog, schema and warehouse come from bundle variables, never hardcoded.
 - Resources are tagged (team, environment); permissions are explicit.
+- Jobs managed outside bundles (for example Terraform) get the same checks on the job definition; the absence of a bundle is not a finding.
 - Clustering: liquid clustering (`CLUSTER BY AUTO` or at most four explicit keys on filter columns); no table with both partitioning and clustering; `CLUSTER BY AUTO` only where predictive optimization is on; no scheduled `OPTIMIZE` job duplicating predictive optimization.
 - Metric views: `version: 1.1`, `'on'` quoted, measures queried with `MEASURE()`, a materialization `schedule` aligned with the source pipeline, and no materialization over sources with row filters, masks or `parameters`.
 - `databricks bundle validate --strict -t <target> --profile <profile>` passes (run only once the user has chosen a profile).
@@ -151,7 +145,7 @@ Open the matching reference for quality gates, lineage and governance, ML traini
 - [ ] Triggers are data-aware where upstream timing is not fixed.
 - [ ] Failures notify someone; stale data is checked separately from run success.
 - [ ] Backfill is parameterised or a one-time flow; no scheduled full refresh.
-- [ ] Serverless unless a blocker is named; `performance_target` matches the SLA; environments pinned.
+- [ ] Serverless unless a blocker or documented project choice is named; `performance_target` matches the SLA; environments pinned.
 - [ ] Production `run_as` is a service principal; `root_path` is not shared; variables carry catalog and schema.
 - [ ] Critical expectations fail or quarantine; none are warn-only on load-bearing tables. No expectations placed where they do not run (sinks, snapshot CDC, `REPLACE WHERE` targets).
 - [ ] No orphaned tables from deleted pipelines.
@@ -195,7 +189,7 @@ Produce the report in `templates/review-report.md`:
 
 ## Foreign tooling to Databricks equivalent
 
-When reviewing legacy or migrating code, recommend the Databricks mechanism:
+Advisory. Use only when reviewing legacy code or a migration to Databricks-native tooling; do not raise it as a finding when the project's context chooses the tool on the left and it breaks no invariant. Recommend the Databricks mechanism:
 
 | Found | Use instead |
 |---|---|

@@ -1,5 +1,7 @@
 # Worked Example: Orders Pipeline on Databricks
 
+> Illustrative only. It shows one way to apply the skill to a CDC feed using the Databricks stack defaults. If your repo documents its own canonical example (see `templates/canonical-example.md`), follow that instead, and map the layer names here to yours.
+
 **Scenario:** An operational `orders` table is replicated as JSON change files (one row per insert, update or delete, with an `op` flag, the order's `order_ts` creation time, and an `updated_at` change timestamp) into a Unity Catalog Volume. Finance needs daily revenue dashboards, and a churn model needs order history. About 2M changed rows a day, about 3 GB a day, freshness SLA 1 hour, no PII beyond a pseudonymous `customer_id`.
 
 If a managed Lakeflow Connect connector exists for the source database, use it for step 2 instead and build silver and gold on its landing tables (`databricks-lakeflow-connect`).
