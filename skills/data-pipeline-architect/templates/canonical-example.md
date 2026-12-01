@@ -6,7 +6,7 @@
 - **Purpose and consumers:**
 - **Owner and on-call:**
 - **Freshness SLA and volume:**
-- **Code and config:** <paths to pipeline source, job definitions, bundle or Terraform>
+- **Code and config:** <paths to pipeline source, job definitions and deployment config>
 
 ## 2. Layers and naming
 | Layer (your name) | Purpose | Catalog.schema or path | Format and layout |

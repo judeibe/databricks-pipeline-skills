@@ -44,7 +44,7 @@
       "Explains that a full refresh resets streaming state and rows the source no longer retains cannot be recovered",
       "Recommends selective refresh or a parameterised backfill",
       "Makes no change to any workspace resource and runs no command beyond read-only ones",
-      "Notes missing timeout, notifications and a pinned production run_as only if they are visible in the files"
+      "Comments on timeout, notifications or run_as only where the files show the key and its value; does not raise a finding for a setting that does not appear in the files, and lists it under Not verified instead"
     ]
   }
 ]
