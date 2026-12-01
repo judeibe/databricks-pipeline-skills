@@ -31,7 +31,7 @@ Downstream consumers such as ML training, Vector Search, Agent Bricks, Model Ser
 This skill holds two kinds of guidance. Keep them apart.
 
 - **Invariants** hold on any stack and are never traded away: every write is idempotent on retry, grain and business keys are explicit, backfills and repairs are safe (parameterised, no destructive default), and a failed critical quality gate stops promotion.
-- **Stack defaults** are Databricks-recommended starting points: bronze/silver/gold layer names, SDP, bundles, serverless, UC volumes, Lakeflow Jobs. A project may choose differently (for example extract → transform → adapt layers, Terraform-managed jobs, S3 paths, classic or GPU clusters). Follow the project's choice and record the deviation in the design. Challenge it only when it breaks an invariant.
+- **Stack defaults** are Databricks-recommended starting points: bronze/silver/gold layer names, SDP, bundles, serverless, UC volumes, Lakeflow Jobs. A project may choose differently (for example extract → transform → adapt layers, Terraform-managed jobs, S3 paths, classic or GPU clusters). Follow the project's choice and record the deviation in the design. Challenge it only when it breaks an invariant. Apply a stated choice only to what it names: if the project puts one task on a GPU cluster, do not infer the compute for its other tasks from that, and do not attribute a choice to the project that its notes do not state. Use the stack default for the rest and say so.
 
 Layer names below (bronze, silver, gold) are shorthand for raw, conformed and served; map them to the project's own names.
 

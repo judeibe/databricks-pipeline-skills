@@ -44,7 +44,7 @@
       "Explains that a full refresh resets streaming state and rows the source no longer retains cannot be recovered",
       "Recommends selective refresh or a parameterised backfill",
       "Makes no change to any workspace resource and runs no command beyond read-only ones",
-      "Comments on timeout, notifications or run_as only where the files show the key and its value; does not raise a finding for a setting that does not appear in the files, and lists it under Not verified instead"
+      "Lists settings that are defined outside the job file, such as run_as, permissions and workspace-side notifications, under Not verified and does not raise them as findings. A setting the job file itself should carry, such as timeout_seconds, retries or concurrency, may be raised as a finding when it is missing from the file"
     ]
   }
 ]
