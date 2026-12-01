@@ -1,5 +1,14 @@
 # Ingestion Patterns
 
+## Contents
+
+- [1. Choose the ingestion path](#1-choose-the-ingestion-path)
+- [2. Incremental reads: let the platform track state](#2-incremental-reads-let-the-platform-track-state)
+- [3. Applying changes: Auto CDC](#3-applying-changes-auto-cdc)
+- [4. Late and out-of-order data](#4-late-and-out-of-order-data)
+- [5. Technical columns](#5-technical-columns)
+- [6. When SDP is not enough: Structured Streaming](#6-when-sdp-is-not-enough-structured-streaming)
+
 Map every source to exactly one ingestion path first. Then choose how changes are applied downstream.
 
 ## 1. Choose the ingestion path

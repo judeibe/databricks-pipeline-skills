@@ -47,4 +47,4 @@ The single highest-priority fix, and the command or edit that applies it (not ru
 
 ## Not verified
 
-List anything that needed workspace access or approval that was not given (event log, system tables, endpoint state, `bundle validate`).
+List anything that needed workspace access or approval that was not given (event log, system tables, endpoint state, `bundle validate`), and any setting the reviewed files do not show (for example `run_as`, notifications, permissions). Do not raise these as findings.

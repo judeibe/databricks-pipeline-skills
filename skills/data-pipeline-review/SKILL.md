@@ -8,7 +8,7 @@ license: MIT
 
 ## Purpose
 
-Audit existing Databricks work and report what is unsafe, wrong or non-idiomatic, with a concrete fix for each finding. The standard is the Databricks methodology: let the platform provide idempotency, state and quality gates before hand-written code, and treat anything that needs a human to remember a step as a risk.
+Audit existing Databricks work (SDP means Lakeflow Spark Declarative Pipelines) and report what is unsafe, wrong or non-idiomatic, with a concrete fix for each finding. The standard is the Databricks methodology: let the platform provide idempotency, state and quality gates before hand-written code, and treat anything that needs a human to remember a step as a risk.
 
 This skill is the review counterpart to `data-pipeline-architect`, which designs pipelines. It does not restate API syntax. Each finding points to the product skill or architect reference that holds the fix.
 
@@ -47,6 +47,7 @@ Look for the repo's own architecture notes (`ARCHITECTURE.md`, `docs/`, `README`
 - **Invariants** (idempotent writes on retry, explicit grain and keys, backfill and repair safety, quality gates that stop promotion, no destructive default) can be **blocker**, **major** or **minor**.
 - **Stack defaults** (serverless, bundles, medallion naming, SDP, UC volumes, Lakeflow Jobs as orchestrator) are at most **minor** when the project documents a different choice or a named blocker, and are not findings at all when that choice does not break an invariant. Say what the project chose in the report.
 - Without project context, apply the defaults and state that you did.
+- Report only what the files show. A setting that is not visible in the files (for example `run_as`, notifications or permissions set outside the repo) goes under **Not verified**, not in the findings table.
 
 ### 1. Discover the Databricks surface
 
@@ -69,6 +70,9 @@ grep -rnE "MERGE INTO|REPLACE WHERE|INSERT (INTO|OVERWRITE)|saveAsTable|cloudFil
 
 # Side effects and anti-patterns inside pipeline source
 grep -rnE "\.collect\(|\.count\(\)|toPandas\(|\.pivot\(|PIVOT|\.save\(|saveAsTable|\.toTable\(|\.start\(|SparkSession\.builder|except( Exception| AnalysisException|:)|%pip|partition_cols|PARTITIONED BY|withWatermark|WATERMARK" . --include='*.py' --include='*.sql'
+
+# Full refreshes in schedules, scripts and SDK calls
+grep -rnE "full[_-]refresh|start_update|refresh_selection" . --include='*.py' --include='*.sql' --include='*.sh' --include='*.yml' --include='*.yaml' --include='*.json'
 
 # Metric views
 grep -rnE "WITH METRICS|LANGUAGE YAML|MEASURE\(" . --include='*.sql' --include='*.py' --include='*.yml' --include='*.yaml'
@@ -123,7 +127,7 @@ Pipeline sizing: a triggered update runs at most 16 dataset updates in parallel.
 - Production targets run as a **service principal** (`run_as`), not a person; `workspace.root_path` is set and is not `/Workspace/Shared`.
 - Catalog, schema and warehouse come from bundle variables, never hardcoded.
 - Resources are tagged (team, environment); permissions are explicit.
-- Jobs managed outside bundles (for example Terraform) get the same checks on the job definition; the absence of a bundle is not a finding.
+- Jobs managed outside bundles get the same checks on the job definition; the absence of a bundle is not a finding.
 - Clustering: liquid clustering (`CLUSTER BY AUTO` or at most four explicit keys on filter columns); no table with both partitioning and clustering; `CLUSTER BY AUTO` only where predictive optimization is on; no scheduled `OPTIMIZE` job duplicating predictive optimization.
 - Metric views: `version: 1.1`, `'on'` quoted, measures queried with `MEASURE()`, a materialization `schedule` aligned with the source pipeline, and no materialization over sources with row filters, masks or `parameters`.
 - `databricks bundle validate --strict -t <target> --profile <profile>` passes (run only once the user has chosen a profile).

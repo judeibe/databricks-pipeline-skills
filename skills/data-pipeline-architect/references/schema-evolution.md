@@ -71,7 +71,7 @@ Check the current docs for each property's runtime requirement before relying on
 
 ## Push ingest (Zerobus)
 
-The **table is the contract**. Update the table schema before you update producers. Fields that do not fit can go to a rescue column (Beta, JSON only). Match field names and types to the table; TIMESTAMP columns take epoch microseconds.
+The **table is the contract**. Update the table schema before you update producers. Fields that do not fit can go to a rescue column (JSON only; confirm availability). Match field names and types to the table; TIMESTAMP columns take epoch microseconds.
 
 ## Managed connectors
 

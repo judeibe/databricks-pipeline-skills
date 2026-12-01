@@ -47,6 +47,18 @@ databricks aitools update
 
 If you installed the deprecated AI Dev Kit skills, uninstall them first to avoid conflicts. Run `databricks aitools install --help` for the remaining flags, such as `--skills-only` and `--skills`.
 
+## Checks
+
+Every pull request runs `.github/workflows/pull_request.yaml`, which has one job:
+
+| Job | Gate? | What it does |
+| --- | --- | --- |
+| Skill checks | Yes | Runs `.github/scripts/check_skills.py`: Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) (frontmatter limits, 500-line body, a Contents list on references over 100 lines, every supporting file linked, valid links) and static security heuristics (hidden Unicode, download-and-run, base64 decode, credential-shaped strings, a Safety section with approval language). No secrets or network access. |
+
+Run the gate locally from the repository root with `python3 .github/scripts/check_skills.py` (add `--strict` to fail on warnings).
+
+These checks are a pre-merge proxy. The [skills.sh](https://www.skills.sh) audits (Gen Agent Trust Hub, Socket and Snyk) run on their side after publishing and are not reproduced here. [`evals/`](evals/README.md) holds manual eval scenarios for both skills.
+
 ## Layout
 
 ```
@@ -57,6 +69,8 @@ skills/
   data-pipeline-review/
     SKILL.md
     references/  templates/
+evals/            eval scenarios and fixtures (not installed with the skills)
+.github/          pull request workflow and check script
 ```
 
 ## License

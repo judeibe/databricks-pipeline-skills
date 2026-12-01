@@ -24,9 +24,9 @@ Choose the dataset type first, then layer features (Auto Loader, Auto CDC, expec
 | Aggregation, joins across the full dataset, gold marts | **Materialized view** | Batch read (`spark.read` / no `STREAM`) |
 | JDBC / federated / small static reference data | **Materialized view** | Batch read |
 | Intermediate logic reused inside the pipeline | **Temporary view** | Default for intermediate steps. Private table/MV only when materialising once saves real reprocessing |
-| Output to an external system (Kafka, external Delta, custom) | **Sink** (Python only, append-only) | `dp.create_sink` with an append flow; `@dp.foreach_sink()` for per-row custom writes; `foreach_batch_sink` is Public Preview. Expectations do not run on sinks |
-| Reload a slice (a day, a region) inside the pipeline | **`REPLACE WHERE` flow** (Beta) | Incremental refresh where eligible; expectations are not supported on its target |
-| Sub-second latency | **Real-Time Mode** | Python only; `@dp.update_flow`; continuous pipeline; Public Preview |
+| Output to an external system (Kafka, external Delta, custom) | **Sink** (Python only, append-only) | `dp.create_sink` with an append flow; `@dp.foreach_sink()` for per-row custom writes; confirm `foreach_batch_sink` availability. Expectations do not run on sinks |
+| Reload a slice (a day, a region) inside the pipeline | **`REPLACE WHERE` flow** (confirm availability) | Incremental refresh where eligible; expectations are not supported on its target |
+| Sub-second latency | **Real-Time Mode** | Python only; `@dp.update_flow`; continuous pipeline; confirm availability |
 
 Rules that bite:
 

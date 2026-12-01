@@ -1,0 +1,15 @@
+resources:
+  jobs:
+    load_orders:
+      name: load_orders
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"
+        timezone_id: UTC
+      tasks:
+        - task_key: load
+          max_retries: 3
+          min_retry_interval_millis: 60000
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/load_orders.sql

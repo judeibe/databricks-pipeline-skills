@@ -27,7 +27,7 @@ GRANT SELECT      ON SCHEMA  analytics.gold TO `data_readers`;
 
 ## Protecting sensitive data
 
-- Prefer **row filters** and **column masks** (UC functions) over copying a redacted table. Declare them on the dataset: `row_filter="ROW FILTER fn ON (col)"` and `col TYPE MASK fn USING COLUMNS (col2)` in the dataset `schema=`. These are Public Preview; confirm before depending on them.
+- Prefer **row filters** and **column masks** (UC functions) over copying a redacted table. Declare them on the dataset: `row_filter="ROW FILTER fn ON (col)"` and `col TYPE MASK fn USING COLUMNS (col2)` in the dataset `schema=`. Confirm current availability in `databricks-unity-catalog` before depending on them.
 - A row filter on a source table forces full refresh of downstream materialized views.
 - Keep secrets out of code: Databricks secret scopes (`dbutils.secrets.get`), UC connections, and UC service credentials for cloud access.
 - Tag sensitive columns and tables so audits can find them.
@@ -38,7 +38,7 @@ GRANT SELECT      ON SCHEMA  analytics.gold TO `data_readers`;
 |---|---|
 | Did the update succeed, and why not? | Pipeline update state and `error.exceptions[0].message` (poll the update, not the pipeline); job run page |
 | Did data-quality rules pass? | Pipeline event log (`event_log(...)`, `flow_progress` events); Data quality tab (see `data-quality.md`) |
-| Are all pipelines healthy, across pipelines? | `system.lakeflow.pipelines`, `system.lakeflow.job_run_timeline`; event log as a system table (Beta: `system.lakeflow_pipeline_events_preview.pipeline_events`) |
+| Are all pipelines healthy, across pipelines? | `system.lakeflow.pipelines`, `system.lakeflow.job_run_timeline`; event log as a system table (confirm availability: `system.lakeflow_pipeline_events_preview.pipeline_events`) |
 | Who gets paged when a flow fails? | Pipeline `notifications`, or event hooks (Python functions that call a webhook, Slack or PagerDuty) |
 | Who read or changed what? | `system.access.audit` |
 | What feeds this table (table and column lineage)? | `system.access.table_lineage` and the column lineage tables |

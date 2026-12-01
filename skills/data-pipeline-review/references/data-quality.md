@@ -1,5 +1,15 @@
 # Data Quality Review (Databricks)
 
+## Contents
+
+- [Purpose](#purpose)
+- [When to use](#when-to-use)
+- [Procedure](#procedure)
+- [Concrete checks](#concrete-checks)
+- [Anti-patterns](#anti-patterns)
+- [Required output](#required-output)
+- [Safety](#safety)
+
 ## Purpose
 
 Check that bad data cannot silently reach consumers. On Databricks the primary tools are SDP expectations, table constraints, Auto Loader rescued data, and Unity Catalog data quality monitoring. A failed critical check must stop promotion to the next layer or quarantine the batch.

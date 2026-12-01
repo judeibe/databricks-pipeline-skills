@@ -1,5 +1,15 @@
 # Data Quality
 
+## Contents
+
+- [Where to place gates](#where-to-place-gates)
+- [Expectations (the primary tool)](#expectations-the-primary-tool)
+- [Reading the results](#reading-the-results)
+- [Beyond row rules](#beyond-row-rules)
+- [Constraints on tables](#constraints-on-tables)
+- [Testing the checks](#testing-the-checks)
+- [Principles](#principles)
+
 Quality checks are part of the pipeline, not a cron afterthought. A failed critical check must **stop promotion** to the next layer or quarantine the batch. Warn-only checks let bad data through; avoid them for anything load-bearing.
 
 ## Where to place gates
@@ -141,7 +151,7 @@ ALTER TABLE gold.orders ALTER COLUMN order_id SET NOT NULL;
 
 ## Testing the checks
 
-Test expectations before production. Pipeline Python unit tests (Beta) run datasets, expectations and Auto CDC against mock data. Also generate synthetic data with realistic skew and **inject bad rows** (nulls in keys, negative amounts, malformed JSON, a new column) using `databricks-synthetic-data-gen`, run the pipeline against a dev target, and confirm the right rows are dropped, quarantined or fail the update.
+Test expectations before production. Pipeline Python unit tests (confirm current availability in `databricks-pipelines`) run datasets, expectations and Auto CDC against mock data. Also generate synthetic data with realistic skew and **inject bad rows** (nulls in keys, negative amounts, malformed JSON, a new column) using `databricks-synthetic-data-gen`, run the pipeline against a dev target, and confirm the right rows are dropped, quarantined or fail the update.
 
 ## Principles
 
