@@ -8,7 +8,7 @@ license: MIT
 
 ## Purpose
 
-Audit existing Databricks work and report what is unsafe, wrong or non-idiomatic, with a concrete fix for each finding. The standard is the Databricks methodology: let the platform provide idempotency, state and quality gates before hand-written code, and treat anything that needs a human to remember a step as a risk.
+Audit existing Databricks work (SDP means Lakeflow Spark Declarative Pipelines) and report what is unsafe, wrong or non-idiomatic, with a concrete fix for each finding. The standard is the Databricks methodology: let the platform provide idempotency, state and quality gates before hand-written code, and treat anything that needs a human to remember a step as a risk.
 
 This skill is the review counterpart to `data-pipeline-architect`, which designs pipelines. It does not restate API syntax. Each finding points to the product skill or architect reference that holds the fix.
 

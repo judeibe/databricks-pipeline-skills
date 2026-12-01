@@ -1,19 +1,19 @@
 ---
 name: data-pipeline-architect
-description: Designs and reviews Databricks data pipelines end to end with Lakeflow Spark Declarative Pipelines (streaming tables, materialized views, Auto CDC, expectations), Auto Loader, Lakeflow Connect, Zerobus, Lakeflow Jobs and Declarative Automation Bundles on Unity Catalog. Use this skill when the user asks to design, build, or review a pipeline on Databricks; ingest from files, databases, SaaS apps, Kafka or pushed events into Delta; choose streaming table vs materialized view; handle CDC, SCD, late or duplicate data; make a load idempotent or backfill-safe; manage schema drift; add data quality gates, freshness checks or quarantine; schedule, trigger, retry or repair jobs; pick serverless vs classic compute; or plan catalogs, grants and monitoring.
+description: Designs Databricks data pipelines end to end with Lakeflow Spark Declarative Pipelines (streaming tables, materialized views, Auto CDC, expectations), Auto Loader, Lakeflow Connect, Zerobus, Lakeflow Jobs and Declarative Automation Bundles on Unity Catalog. Use this skill when the user asks to design or build a pipeline on Databricks; ingest from files, databases, SaaS apps, Kafka or pushed events into Delta; choose streaming table vs materialized view; handle CDC, SCD, late or duplicate data; make a load idempotent or backfill-safe; manage schema drift; add data quality gates, freshness checks or quarantine; schedule, trigger, retry or repair jobs; pick serverless vs classic compute; or plan catalogs, grants and monitoring. To audit an existing pipeline use data-pipeline-review.
 license: MIT
 ---
 # Data Pipeline Architect (Databricks)
 
 ## Overview
 
-This skill designs and reviews production data pipelines **on Databricks**. It covers the full lifecycle: choosing an ingestion path, modelling bronze/silver/gold datasets, applying changes (Auto CDC), idempotency and backfills, schema evolution, data quality gates, orchestration with Lakeflow Jobs, serverless compute, deployment as a bundle, and governance and monitoring.
+This skill designs production data pipelines **on Databricks** (SDP means Lakeflow Spark Declarative Pipelines, formerly Delta Live Tables). It covers the full lifecycle: choosing an ingestion path, modelling bronze/silver/gold datasets, applying changes (Auto CDC), idempotency and backfills, schema evolution, data quality gates, orchestration with Lakeflow Jobs, serverless compute, deployment as a bundle, and governance and monitoring.
 
 It holds the **architecture decisions**. For exact API syntax and CLI behaviour, use the Databricks product skills, which stay current with the platform. Do not copy their reference tables into a design.
 
 Keywords: Lakeflow, SDP, DLT, streaming table, materialized view, Auto CDC, SCD, Auto Loader, Lakeflow Connect, Zerobus, Lakehouse Federation, expectations, Lakeflow Jobs, DABs, bundle, Unity Catalog, medallion, bronze silver gold, idempotency, backfill, schema evolution, liquid clustering, serverless.
 
-Use it to produce a pipeline design (`templates/pipeline-design.md`), to review an existing pipeline, or to scaffold pipeline and bundle skeletons.
+Use it to produce a pipeline design (`templates/pipeline-design.md`) or to scaffold pipeline and bundle skeletons. To audit an existing pipeline, use `data-pipeline-review`.
 
 ## Prerequisites
 
@@ -41,7 +41,25 @@ Land raw data in Unity Catalog tables first, then transform with SDP. Add a pre-
 
 ## Workflow
 
-Follow these steps in order, filling `templates/pipeline-design.md` as you go.
+Follow these steps in order, filling `templates/pipeline-design.md` as you go. Copy this checklist into your reply and tick items off:
+
+```
+- [ ] 0 Project context read
+- [ ] 1 Requirements clarified (freshness, volume, sensitivity, owners)
+- [ ] 2 Ingestion path chosen per source
+- [ ] 3 Dataset types and trigger mode chosen
+- [ ] 4 Idempotency designed for every write
+- [ ] 5 Incremental reads planned
+- [ ] 6 Schema evolution policy set per layer
+- [ ] 7 Data quality gates and actions set
+- [ ] 8 Orchestration designed
+- [ ] 9 Compute chosen
+- [ ] 10 Deployment defined
+- [ ] 11 Backfill and recovery planned
+- [ ] 12 Governance and observability planned
+- [ ] 13 Serving planned
+- [ ] 14 Bundle validated (read-only); deploy and run proposed, not executed
+```
 
 0. **Read project context.** Look for the repo's own architecture notes (`ARCHITECTURE.md`, `docs/`, `README`, `AGENTS.md` or `CLAUDE.md`): layer names, orchestrator, compute policy, storage paths, canonical example. Where they exist they override the stack defaults. If the repo documents a canonical pipeline example, follow its structure and naming in preference to `examples/orders-pipeline.md`. If none exist, say you are using the defaults.
 1. **Clarify requirements.** Sources, destination, freshness SLA, volume, data sensitivity, consumers, owners. Do not design before you know freshness and volume; they drive triggered vs continuous and compute.
