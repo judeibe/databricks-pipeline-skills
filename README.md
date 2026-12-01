@@ -49,12 +49,11 @@ If you installed the deprecated AI Dev Kit skills, uninstall them first to avoid
 
 ## Checks
 
-Every pull request runs `.github/workflows/pull_request.yaml`:
+Every pull request runs `.github/workflows/pull_request.yaml`, which has one job:
 
 | Job | Gate? | What it does |
 | --- | --- | --- |
 | Skill checks | Yes | Runs `.github/scripts/check_skills.py`: Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) (frontmatter limits, 500-line body, a Contents list on references over 100 lines, every supporting file linked, valid links) and static security heuristics (hidden Unicode, download-and-run, base64 decode, credential-shaped strings, a Safety section with approval language). No secrets or network access. |
-| AI security review | No | Sends the diff of `skills/` to the GitHub Copilot CLI through `actions/ai-inference` and writes an advisory review to the job summary. Uses the built-in `GITHUB_TOKEN`; no secret to add. Skipped for forks. No tools are allowed, so the diff cannot run commands. |
 
 Run the gate locally from the repository root with `python3 .github/scripts/check_skills.py` (add `--strict` to fail on warnings).
 
@@ -71,7 +70,7 @@ skills/
     SKILL.md
     references/  templates/
 evals/            eval scenarios and fixtures (not installed with the skills)
-.github/          pull request workflow, check script and review prompt
+.github/          pull request workflow and check script
 ```
 
 ## License
