@@ -6,6 +6,19 @@
 
 If a managed Lakeflow Connect connector exists for the source database, use it for step 2 instead and build silver and gold on its landing tables (`databricks-lakeflow-connect`).
 
+## Contents
+
+- [1. Requirements](#1-requirements)
+- [2. Ingestion path](#2-ingestion-path)
+- [3. Dataset design](#3-dataset-design)
+- [4. Pipeline code](#4-pipeline-code)
+- [5. Bundle resources](#5-bundle-resources)
+- [6. Schema evolution](#6-schema-evolution)
+- [7. Data quality gates](#7-data-quality-gates)
+- [8. Backfill and recovery](#8-backfill-and-recovery)
+- [9. Why this is safe](#9-why-this-is-safe)
+- [10. Variations](#10-variations)
+
 ## 1. Requirements
 - Consumers: Finance dashboards (gold marts, metric view), churn ML (silver history).
 - Freshness SLA: 1 hour. Volume: ~2M changed rows/day.
