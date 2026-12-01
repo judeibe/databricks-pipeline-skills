@@ -53,7 +53,7 @@ If you installed the deprecated AI Dev Kit skills, uninstall them first to avoid
 skills/
   data-pipeline-architect/
     SKILL.md
-    references/  templates/  examples/
+    references/  templates/  examples/   (templates/canonical-example.md scaffolds a team's own example)
   data-pipeline-review/
     SKILL.md
     references/  templates/

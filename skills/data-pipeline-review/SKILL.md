@@ -57,7 +57,7 @@ Report format: `templates/review-report.md`.
 
 ### 0. Read project context and classify findings
 
-Look for the repo's own architecture notes (`ARCHITECTURE.md`, `docs/`, `README`, `AGENTS.md` or `CLAUDE.md`): layer names, orchestrator, compute policy, canonical example. Review against them.
+Look for the repo's own architecture notes (`ARCHITECTURE.md`, `docs/`, `README`, `AGENTS.md` or `CLAUDE.md`): layer names, orchestrator, compute policy, and a canonical pipeline example (the architect skill's `templates/canonical-example.md` format). Review against them.
 
 - **Invariants** (idempotent writes on retry, explicit grain and keys, backfill and repair safety, quality gates that stop promotion, no destructive default) can be **blocker**, **major** or **minor**.
 - **Stack defaults** (serverless, bundles, medallion naming, SDP, UC volumes, Lakeflow Jobs as orchestrator) are at most **minor** when the project documents a different choice or a named blocker, and are not findings at all when that choice does not break an invariant. Say what the project chose in the report.

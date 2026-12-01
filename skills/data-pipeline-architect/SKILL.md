@@ -60,7 +60,7 @@ Land raw data in Unity Catalog tables first, then transform with SDP. Add a pre-
 
 Follow these steps in order, filling `templates/pipeline-design.md` as you go.
 
-0. **Read project context.** Look for the repo's own architecture notes (`ARCHITECTURE.md`, `docs/`, `README`, `AGENTS.md` or `CLAUDE.md`): layer names, orchestrator, compute policy, storage paths, canonical example. Where they exist they override the stack defaults. If none exist, say you are using the defaults.
+0. **Read project context.** Look for the repo's own architecture notes (`ARCHITECTURE.md`, `docs/`, `README`, `AGENTS.md` or `CLAUDE.md`): layer names, orchestrator, compute policy, storage paths, canonical example. Where they exist they override the stack defaults. If the repo documents a canonical pipeline example, follow its structure and naming in preference to `examples/orders-pipeline.md`. If none exist, say you are using the defaults.
 1. **Clarify requirements.** Sources, destination, freshness SLA, volume, data sensitivity, consumers, owners. Do not design before you know freshness and volume; they drive triggered vs continuous and compute.
 2. **Choose the ingestion path** per source: Lakeflow Connect, Auto Loader, streaming read, Zerobus, Federation, or a Jobs task. See `references/ingestion-patterns.md`.
 3. **Choose dataset types** per layer: streaming table, Auto CDC, append flows, materialized view, temporary view. Decide triggered, continuous or Real-Time Mode. See `references/lakehouse-patterns.md`.
@@ -147,4 +147,5 @@ This skill produces designs and files. It does not change a workspace on its own
 - `references/governance-and-observability.md`: Unity Catalog structure and grants, masks, system tables, cost levers.
 - `references/serving-and-consumers.md`: metric views (spec, materialization, limits), dashboards, Genie, Lakebase, Iceberg readers.
 - `templates/pipeline-design.md`: fill-in design document.
-- `examples/orders-pipeline.md`: worked end-to-end example with code and bundle YAML.
+- `templates/canonical-example.md`: scaffold for a team to document its own canonical pipeline in its own repo.
+- `examples/orders-pipeline.md`: illustrative end-to-end example (e-commerce CDC) with code and bundle YAML. Adapt the structure; do not copy the domain.
