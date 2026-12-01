@@ -14,28 +14,13 @@ This skill is the review counterpart to `data-pipeline-architect`, which designs
 
 ## Prerequisites
 
-1. Load **`databricks-core`** first (CLI, auth, bundles).
-2. **Never auto-select a CLI profile.** List them (`databricks auth profiles`), let the user choose, and pass `--profile <name>` on every command (each Bash call is a separate shell).
-3. A code-only review needs no profile. Anything that reads the workspace (event log, system tables, `bundle validate`, `jobs get-run`) does.
-4. Load the product skills the surface touches (routing table) before judging against them.
+1. Load **`databricks-core`** first and follow its CLI, auth and profile rules. **Never auto-select a profile**; the user chooses, and every command passes `--profile`.
+2. A code-only review needs no profile. Anything that reads the workspace (event log, system tables, `bundle validate`, `jobs get-run`) does.
+3. Load the Databricks product skill for each surface under review before judging against it.
 
 ## Skill routing
 
-| Concern | Load |
-|---|---|
-| Datasets, Auto CDC, Auto Loader, expectations | `databricks-pipelines` |
-| Plain Structured Streaming | `databricks-spark-structured-streaming` |
-| Jobs, tasks, triggers, retries, repair, notifications | `databricks-jobs` |
-| Bundle files, targets, variables, permissions, deploy | `databricks-dabs` |
-| Compute, `performance_target`, classic blockers | `databricks-serverless` (`databricks-serverless-migration` for existing jobs) |
-| Catalogs, grants, masks, tags, lineage, system tables, data profiling | `databricks-unity-catalog` |
-| Managed ingestion, push ingestion | `databricks-lakeflow-connect`, `databricks-zerobus-ingest` |
-| Training, registry, features, batch scoring | `databricks-ml-training` |
-| Endpoint rollout, readiness, traffic | `databricks-model-serving` (`databricks-unity-gateway` for Unity Gateway) |
-| Model and agent evaluation gates | `databricks-mlflow-evaluation` |
-| Running code, local setup, SDK | `databricks-execution-compute`, `databricks-setup-local`, `databricks-python-sdk` |
-| Bad-row test data | `databricks-synthetic-data-gen` |
-| Anything else | `databricks-docs` |
+Pick product skills by their own descriptions (`databricks aitools list` shows what is installed). For anything not covered, use `databricks-docs`.
 
 Fix guidance for designs lives in the `data-pipeline-architect` skill (its idempotency, orchestration, data-quality, schema-evolution and governance-and-observability references). Use it when installed; the checks below stand alone.
 

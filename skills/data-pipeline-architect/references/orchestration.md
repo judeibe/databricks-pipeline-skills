@@ -186,7 +186,6 @@ databricks bundle run orders_refresh -t dev --profile <PROFILE>
 - Run `bundle validate --strict` after any configuration change. Code changes only take effect after `bundle deploy`.
 - Poll the **update** (`databricks pipelines get <id>`; the update's own state and its `error.exceptions[0].message`), not the pipeline's top-level state. A first serverless run can sit in `INITIALIZING` for a few minutes; that is normal.
 - `bundle destroy` removes deployed resources. Never run it yourself; if cleanup is wanted, tell the user the command and target and let them run it. Deleted UC pipelines keep their tables by default, so plan to drop them separately.
-- Pass `--profile <PROFILE>` explicitly and let the user choose; never auto-select one.
 
 ## Observability
 

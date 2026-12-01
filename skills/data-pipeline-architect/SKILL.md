@@ -9,7 +9,7 @@ license: MIT
 
 This skill designs and reviews production data pipelines **on Databricks**. It covers the full lifecycle: choosing an ingestion path, modelling bronze/silver/gold datasets, applying changes (Auto CDC), idempotency and backfills, schema evolution, data quality gates, orchestration with Lakeflow Jobs, serverless compute, deployment as a bundle, and governance and monitoring.
 
-It holds the **architecture decisions**. For exact API syntax and CLI behaviour it routes you to the Databricks product skills, which stay current with the platform. Do not copy their reference tables into a design.
+It holds the **architecture decisions**. For exact API syntax and CLI behaviour, use the Databricks product skills, which stay current with the platform. Do not copy their reference tables into a design.
 
 Keywords: Lakeflow, SDP, DLT, streaming table, materialized view, Auto CDC, SCD, Auto Loader, Lakeflow Connect, Zerobus, Lakehouse Federation, expectations, Lakeflow Jobs, DABs, bundle, Unity Catalog, medallion, bronze silver gold, idempotency, backfill, schema evolution, liquid clustering, serverless.
 
@@ -17,29 +17,12 @@ Use it to produce a pipeline design (`templates/pipeline-design.md`), to review 
 
 ## Prerequisites
 
-1. Load **`databricks-core`** first (CLI, auth, bundles). Confirm the CLI is current.
-2. **Never auto-select a CLI profile.** List profiles (`databricks auth profiles`), show them with their workspace URLs, let the user choose, and pass `--profile <name>` on every command (each Bash call is a separate shell).
-3. Load the product skills the design touches (table below) **before** writing code or YAML.
+1. Load **`databricks-core`** first and follow its CLI, auth and profile rules. **Never auto-select a profile**; the user chooses, and every command passes `--profile`.
+2. Load the Databricks product skill for each surface the design touches **before** writing code or YAML. They hold exact syntax and stay current with the platform; do not copy it into a design.
 
 ## Skill routing
 
-| Concern | Load |
-|---|---|
-| Datasets, Auto CDC, Auto Loader, expectations, pipeline code | `databricks-pipelines` |
-| Managed SaaS or database ingestion | `databricks-lakeflow-connect` |
-| App, service or device pushing events | `databricks-zerobus-ingest` |
-| Plain Structured Streaming (what SDP cannot express) | `databricks-spark-structured-streaming` |
-| Jobs, tasks, triggers, retries, notifications | `databricks-jobs` |
-| Bundle files, targets, deploy and run | `databricks-dabs` |
-| Compute choice, `performance_target` | `databricks-serverless` (and `databricks-serverless-migration` for existing jobs) |
-| Catalogs, grants, masks, system tables, volumes | `databricks-unity-catalog` |
-| SQL features, warehouses, federated queries | `databricks-dbsql` |
-| Iceberg, UniForm, external engine access | `databricks-iceberg` |
-| Governed metrics, dashboards, Genie | `databricks-metric-views`, `databricks-aibi-dashboards`, `databricks-genie-agents`, `databricks-data-discovery` |
-| Postgres serving, reverse ETL | `databricks-lakebase` |
-| Running and testing code, SDK | `databricks-execution-compute`, `databricks-setup-local`, `databricks-python-sdk` |
-| Test data, including bad rows | `databricks-synthetic-data-gen` |
-| Anything not covered | `databricks-docs` (llms.txt index); prefer the pipelines and jobs skill references for exact syntax |
+Pick product skills by their own descriptions (`databricks aitools list` shows what is installed). For anything not covered, use `databricks-docs`. Prefer the pipelines and jobs skill references for exact syntax.
 
 Downstream consumers such as ML training, Vector Search, Agent Bricks, Model Serving and AI Functions are not part of pipeline design; record their needs in the design's consumers section.
 
