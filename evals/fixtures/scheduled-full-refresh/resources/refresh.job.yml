@@ -1,0 +1,18 @@
+resources:
+  jobs:
+    nightly_refresh:
+      name: nightly_refresh
+      schedule:
+        quartz_cron_expression: "0 0 3 * * ?"
+        timezone_id: UTC
+      tasks:
+        - task_key: refresh
+          spark_python_task:
+            python_file: ../scripts/nightly.py
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+            dependencies:
+              - databricks-sdk==0.40.0

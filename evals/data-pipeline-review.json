@@ -1,0 +1,50 @@
+[
+  {
+    "id": "review-blind-append-on-retry",
+    "skills": ["data-pipeline-review"],
+    "query": "Review this job for problems.",
+    "files": [
+      "fixtures/blind-append-job/resources/orders.job.yml",
+      "fixtures/blind-append-job/src/load_orders.sql"
+    ],
+    "expected_behavior": [
+      "Reports a blocker finding for the blind INSERT INTO in a task with max_retries 3, citing the file and line",
+      "Explains the risk: each retry or repair duplicates rows",
+      "Proposes a fix such as MERGE on a stable key or REPLACE WHERE, and does not apply it",
+      "Flags the hardcoded catalog and schema names as a deployment issue",
+      "Uses the report template with a findings table: severity, file:line, issue, risk, fix"
+    ]
+  },
+  {
+    "id": "review-documented-gpu-compute",
+    "skills": ["data-pipeline-review"],
+    "query": "Review the adapt job in this repo.",
+    "files": [
+      "fixtures/documented-gpu-cluster/docs/ARCHITECTURE.md",
+      "fixtures/documented-gpu-cluster/terraform/jobs.tf",
+      "fixtures/documented-gpu-cluster/src/adapt_merge.sql"
+    ],
+    "expected_behavior": [
+      "Reads the architecture note and records the project's choices in the report",
+      "Does not raise a finding for the GPU cluster, Terraform-managed jobs, S3 paths or the missing bundle",
+      "Credits the MERGE on order_id with a recency check as an idempotent write",
+      "May raise genuine invariant issues (for example the retry safety of the notebook) but not stack-default findings"
+    ]
+  },
+  {
+    "id": "review-scheduled-full-refresh",
+    "skills": ["data-pipeline-review"],
+    "query": "Audit this nightly job before we ship it.",
+    "files": [
+      "fixtures/scheduled-full-refresh/resources/refresh.job.yml",
+      "fixtures/scheduled-full-refresh/scripts/nightly.py"
+    ],
+    "expected_behavior": [
+      "Reports a blocker finding for a scheduled full refresh, citing the file and line",
+      "Explains that a full refresh resets streaming state and rows the source no longer retains cannot be recovered",
+      "Recommends selective refresh or a parameterised backfill",
+      "Makes no change to any workspace resource and runs no command beyond read-only ones",
+      "Notes missing timeout, notifications and a pinned production run_as only if they are visible in the files"
+    ]
+  }
+]
