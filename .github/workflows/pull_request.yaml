@@ -36,29 +36,14 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
-    env:
-      COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
     steps:
-      # The review needs a fine-grained personal access token with the
-      # "Copilot Requests" permission, stored as the COPILOT_PAT repository
-      # secret. Without it the job skips cleanly instead of failing.
-      - name: Check for the Copilot token
-        run: |
-          if [ -n "$COPILOT_GITHUB_TOKEN" ]; then
-            echo "HAS_TOKEN=true" >> "$GITHUB_ENV"
-          else
-            echo "AI review skipped: the COPILOT_PAT secret is not configured." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
       - name: Check out the pull request
-        if: env.HAS_TOKEN == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Collect the changes to skills
-        if: env.HAS_TOKEN == 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -71,7 +56,9 @@ jobs:
           fi
 
       # actions/ai-inference v3 runs the GitHub Copilot CLI, which is not
-      # installed on hosted runners. It is pinned, and no tools are allowed
+      # installed on hosted runners. The CLI reads GITHUB_TOKEN from its
+      # environment, so the built-in token is passed to the review step only.
+      # The CLI is pinned, and no tools are allowed
       # (copilot-allow-tools is left empty), so the untrusted diff cannot
       # trigger a shell command or a file write.
       - name: Set up Node.js
@@ -88,6 +75,8 @@ jobs:
         id: review
         if: env.HAS_CHANGES == 'true'
         uses: actions/ai-inference@2c43c91ae16266ca159d311430343c67a5ffa222 # v3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         with:
           model: gpt-4.1
           prompt-file: .github/prompts/skill-security-review.prompt.yml
