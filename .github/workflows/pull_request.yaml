@@ -31,20 +31,34 @@ jobs:
     name: AI security review (advisory)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Never blocks a merge. Skipped for forks, whose token is read-only.
+    # Never blocks a merge. Skipped for forks, which receive no secrets.
     continue-on-error: true
     if: github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
-      models: read
+    env:
+      COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
     steps:
+      # The review needs a fine-grained personal access token with the
+      # "Copilot Requests" permission, stored as the COPILOT_PAT repository
+      # secret. Without it the job skips cleanly instead of failing.
+      - name: Check for the Copilot token
+        run: |
+          if [ -n "$COPILOT_GITHUB_TOKEN" ]; then
+            echo "HAS_TOKEN=true" >> "$GITHUB_ENV"
+          else
+            echo "AI review skipped: the COPILOT_PAT secret is not configured." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Check out the pull request
+        if: env.HAS_TOKEN == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Collect the changes to skills
+        if: env.HAS_TOKEN == 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -56,14 +70,26 @@ jobs:
             echo "No changes under skills/; nothing to review." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      # GitHub Models through the built-in token (models: read); no secret.
-      # v2.1.1 is the last release that uses GitHub Models. v3 requires a
-      # Copilot CLI and a personal access token secret instead.
+      # actions/ai-inference v3 runs the GitHub Copilot CLI, which is not
+      # installed on hosted runners. It is pinned, and no tools are allowed
+      # (copilot-allow-tools is left empty), so the untrusted diff cannot
+      # trigger a shell command or a file write.
+      - name: Set up Node.js
+        if: env.HAS_CHANGES == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install the Copilot CLI
+        if: env.HAS_CHANGES == 'true'
+        run: npm install -g @github/copilot@1.0.118
+
       - name: Review the changes
         id: review
         if: env.HAS_CHANGES == 'true'
-        uses: actions/ai-inference@a7805884c80886efc241e94a5351df715968a0ad # v2.1.1
+        uses: actions/ai-inference@2c43c91ae16266ca159d311430343c67a5ffa222 # v3
         with:
+          model: gpt-4.1
           prompt-file: .github/prompts/skill-security-review.prompt.yml
           file_input: |
             diff: ${{ runner.temp }}/skills.diff

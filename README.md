@@ -54,7 +54,7 @@ Every pull request runs `.github/workflows/pull_request.yaml`:
 | Job | Gate? | What it does |
 | --- | --- | --- |
 | Skill checks | Yes | Runs `.github/scripts/check_skills.py`: Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) (frontmatter limits, 500-line body, a Contents list on references over 100 lines, every supporting file linked, valid links) and static security heuristics (hidden Unicode, download-and-run, base64 decode, credential-shaped strings, a Safety section with approval language). No secrets or network access. |
-| AI security review | No | Sends the diff of `skills/` to GitHub Models with the built-in token and writes an advisory review to the job summary. Skipped for forks. |
+| AI security review | No | Sends the diff of `skills/` to the GitHub Copilot CLI through `actions/ai-inference` and writes an advisory review to the job summary. Needs a `COPILOT_PAT` repository secret (a fine-grained personal access token with the Copilot Requests permission); without it the job skips. Skipped for forks. No tools are allowed, so the diff cannot run commands. |
 
 Run the gate locally from the repository root with `python3 .github/scripts/check_skills.py` (add `--strict` to fail on warnings).
 

@@ -23,7 +23,3 @@ messages:
       <diff>
       {{diff}}
       </diff>
-model: openai/gpt-4o
-modelParameters:
-  temperature: 0
-  maxCompletionTokens: 1200
