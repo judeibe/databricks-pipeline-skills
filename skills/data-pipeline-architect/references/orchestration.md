@@ -163,7 +163,7 @@ Keep transformation logic in `utilities/` as plain functions that take and retur
 ## Compute
 
 - **Serverless is the default** for jobs and pipelines. Omit `new_cluster`, `job_clusters`, `node_type_id`, `num_workers` so tasks run serverless. For a pipeline use `serverless: true` and no `clusters` block.
-- Use classic compute only for R or Scala notebook cells, custom Docker images, OS packages or native libraries without a pip equivalent, custom Spark data-source JARs, a stated instance or runtime requirement, or a workspace without serverless. Give only the blocked task a cluster.
+- Use classic compute only for R or Scala notebook cells, custom Docker images, OS packages or native libraries without a pip equivalent, custom Spark data-source JARs, GPU or ML training, a stated instance or runtime requirement, or a workspace without serverless. Give only the blocked task a cluster.
 - Script, wheel and JAR tasks take libraries from a job-level `environments` block with a pinned `environment_version` and dependencies; notebook tasks need nothing extra.
 - `performance_target`: `STANDARD` (default; scheduled batch, no tight deadline, starts within minutes and costs less) or `PERFORMANCE_OPTIMIZED` (a named SLA, a person waiting, or runs every 30 minutes or more often). It applies to the whole job, including a `pipeline_task`'s update.
 - Serverless code: DataFrame/SQL APIs only (no RDDs or `sparkContext`), three-part UC names, `/Volumes/...` paths instead of DBFS mounts, no `.cache()` / `.persist()`, pinned dependencies, never init scripts. To move an existing job, use `databricks-serverless-migration`.

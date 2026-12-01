@@ -2,6 +2,11 @@
 
 > Fill every section. Empty sections are design gaps. Validate the resulting bundle with `databricks bundle validate --strict`.
 
+## 0. Project context
+- **Architecture notes read:** <path, or "none: using stack defaults">
+- **Layer names:** <bronze/silver/gold, or the project's own>
+- **Deviations from stack defaults and why:** <orchestrator, compute, storage, deployment>
+
 ## 1. Requirements
 - **Purpose / consumers:** <BI / metric views / Genie / app / ML / external engines>
 - **Freshness SLA:** <sub-second | seconds | minutes | hourly | daily>
@@ -25,6 +30,7 @@
 - **Catalog / schema per layer (bundle variables):**
 
 ## 4. Idempotency (REQUIRED)
+- **Grain (one row per ...) per dataset:**
 - **Business key(s):**
 - **Mechanism per write:** <streaming-table checkpoint | Auto CDC | MV recompute | MERGE | REPLACE WHERE | CREATE OR REPLACE | txnVersion/txnAppId>
 - **Dedup / recency tiebreaker:**

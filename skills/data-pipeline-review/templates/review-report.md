@@ -4,6 +4,7 @@
 - **Targets reviewed:** <dev / qa / prod, each target's mode and run_as>
 - **Profile used:** <name, or "none (code-only review)">
 - **Reviewed against:** <product skills and references loaded>
+- **Project context:** <architecture notes read and stack choices honoured, or "none: stack defaults applied">
 
 ## 1. Surface map
 
@@ -38,7 +39,7 @@ Data quality, lineage and governance, ML training, serving, notebooks and code: 
 |---|---|---|---|---|---|
 | blocker / major / minor | | | | | |
 
-Severity guide: **blocker** is data loss, duplication, or a destructive default (scheduled full refresh, blind append on a retryable task); **major** is wrong or unsafe behaviour that will bite; **minor** is idiom or maintainability.
+Severity guide: **blocker** is data loss, duplication, or a destructive default (scheduled full refresh, blind append on a retryable task); **major** is wrong or unsafe behaviour that will bite; **minor** is idiom or maintainability. Deviations from stack defaults that the project documents are not findings unless they break an invariant.
 
 ## 8. Next safe action
 

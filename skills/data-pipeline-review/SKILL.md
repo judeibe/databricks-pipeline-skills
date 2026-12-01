@@ -55,6 +55,14 @@ Report format: `templates/review-report.md`.
 
 ## Procedure
 
+### 0. Read project context and classify findings
+
+Look for the repo's own architecture notes (`ARCHITECTURE.md`, `docs/`, `README`, `AGENTS.md` or `CLAUDE.md`): layer names, orchestrator, compute policy, canonical example. Review against them.
+
+- **Invariants** (idempotent writes on retry, explicit grain and keys, backfill and repair safety, quality gates that stop promotion, no destructive default) can be **blocker**, **major** or **minor**.
+- **Stack defaults** (serverless, bundles, medallion naming, SDP, UC volumes, Lakeflow Jobs as orchestrator) are at most **minor** when the project documents a different choice or a named blocker, and are not findings at all when that choice does not break an invariant. Say what the project chose in the report.
+- Without project context, apply the defaults and state that you did.
+
 ### 1. Discover the Databricks surface
 
 Find assets by signature, not by path. Layouts differ between repos, and a repo can hold several bundles.
@@ -125,11 +133,12 @@ Pipeline sizing: a triggered update runs at most 16 dataset updates in parallel.
 
 ### 6. Check compute and deployment
 
-- Serverless by default; classic only with a named blocker (R/Scala cells, custom images, OS packages, custom JARs, required runtime or instance). `performance_target` fits the SLA (`STANDARD` unless a deadline or a person is waiting).
+- Serverless by default (a stack default); classic only with a named blocker (R/Scala cells, custom images, OS packages, custom JARs, GPU or ML training, required runtime or instance) or one the project documents. `performance_target` fits the SLA (`STANDARD` unless a deadline or a person is waiting).
 - Script, wheel and JAR tasks use a job-level `environments` block with a pinned version and pinned dependencies.
 - Production targets run as a **service principal** (`run_as`), not a person; `workspace.root_path` is set and is not `/Workspace/Shared`.
 - Catalog, schema and warehouse come from bundle variables, never hardcoded.
 - Resources are tagged (team, environment); permissions are explicit.
+- Jobs managed outside bundles (for example Terraform) get the same checks on the job definition; the absence of a bundle is not a finding.
 - Clustering: liquid clustering (`CLUSTER BY AUTO` or at most four explicit keys on filter columns); no table with both partitioning and clustering; `CLUSTER BY AUTO` only where predictive optimization is on; no scheduled `OPTIMIZE` job duplicating predictive optimization.
 - Metric views: `version: 1.1`, `'on'` quoted, measures queried with `MEASURE()`, a materialization `schedule` aligned with the source pipeline, and no materialization over sources with row filters, masks or `parameters`.
 - `databricks bundle validate --strict -t <target> --profile <profile>` passes (run only once the user has chosen a profile).
@@ -151,7 +160,7 @@ Open the matching reference for quality gates, lineage and governance, ML traini
 - [ ] Triggers are data-aware where upstream timing is not fixed.
 - [ ] Failures notify someone; stale data is checked separately from run success.
 - [ ] Backfill is parameterised or a one-time flow; no scheduled full refresh.
-- [ ] Serverless unless a blocker is named; `performance_target` matches the SLA; environments pinned.
+- [ ] Serverless unless a blocker or documented project choice is named; `performance_target` matches the SLA; environments pinned.
 - [ ] Production `run_as` is a service principal; `root_path` is not shared; variables carry catalog and schema.
 - [ ] Critical expectations fail or quarantine; none are warn-only on load-bearing tables. No expectations placed where they do not run (sinks, snapshot CDC, `REPLACE WHERE` targets).
 - [ ] No orphaned tables from deleted pipelines.
@@ -195,7 +204,7 @@ Produce the report in `templates/review-report.md`:
 
 ## Foreign tooling to Databricks equivalent
 
-When reviewing legacy or migrating code, recommend the Databricks mechanism:
+Advisory. Use only when reviewing legacy code or a migration to Databricks-native tooling; do not raise it as a finding when the project's context chooses the tool on the left and it breaks no invariant. Recommend the Databricks mechanism:
 
 | Found | Use instead |
 |---|---|

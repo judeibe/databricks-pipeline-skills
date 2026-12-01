@@ -43,6 +43,15 @@ Use it to produce a pipeline design (`templates/pipeline-design.md`), to review 
 
 Downstream consumers such as ML training, Vector Search, Agent Bricks, Model Serving and AI Functions are not part of pipeline design; record their needs in the design's consumers section.
 
+## Invariants and stack defaults
+
+This skill holds two kinds of guidance. Keep them apart.
+
+- **Invariants** hold on any stack and are never traded away: every write is idempotent on retry, grain and business keys are explicit, backfills and repairs are safe (parameterised, no destructive default), and a failed critical quality gate stops promotion.
+- **Stack defaults** are Databricks-recommended starting points: bronze/silver/gold layer names, SDP, bundles, serverless, UC volumes, Lakeflow Jobs. A project may choose differently (for example extract → transform → adapt layers, Terraform-managed jobs, S3 paths, classic or GPU clusters). Follow the project's choice and record the deviation in the design. Challenge it only when it breaks an invariant.
+
+Layer names below (bronze, silver, gold) are shorthand for raw, conformed and served; map them to the project's own names.
+
 ## Decision: ELT on the lakehouse
 
 Land raw data in Unity Catalog tables first, then transform with SDP. Add a pre-load step only when data must not land as-is (for example PII that policy forbids storing). See `references/lakehouse-patterns.md`.
@@ -51,6 +60,7 @@ Land raw data in Unity Catalog tables first, then transform with SDP. Add a pre-
 
 Follow these steps in order, filling `templates/pipeline-design.md` as you go.
 
+0. **Read project context.** Look for the repo's own architecture notes (`ARCHITECTURE.md`, `docs/`, `README`, `AGENTS.md` or `CLAUDE.md`): layer names, orchestrator, compute policy, storage paths, canonical example. Where they exist they override the stack defaults. If none exist, say you are using the defaults.
 1. **Clarify requirements.** Sources, destination, freshness SLA, volume, data sensitivity, consumers, owners. Do not design before you know freshness and volume; they drive triggered vs continuous and compute.
 2. **Choose the ingestion path** per source: Lakeflow Connect, Auto Loader, streaming read, Zerobus, Federation, or a Jobs task. See `references/ingestion-patterns.md`.
 3. **Choose dataset types** per layer: streaming table, Auto CDC, append flows, materialized view, temporary view. Decide triggered, continuous or Real-Time Mode. See `references/lakehouse-patterns.md`.
@@ -68,15 +78,17 @@ Follow these steps in order, filling `templates/pipeline-design.md` as you go.
 
 ## Quick Heuristics
 
-- **Land raw, append-only, keep it.** Bronze is your replay log; never mutate it.
-- **Pick the dataset type first.** Append-only growth is a streaming table, changes by key are Auto CDC, whole-dataset recompute is a materialized view.
-- **One business key, everywhere.** Auto CDC, `MERGE` and dedup all hinge on it.
-- **Serverless first.** Leave out cluster settings; justify classic with a named blocker.
-- **Quality gates are part of the pipeline.** A failed critical expectation must stop promotion.
-- **Make every task retry-safe before adding retries.**
-- **Parameterise catalog and schema.** Never hardcode them; use bundle variables.
-- **Triggered before continuous.** Move to continuous only when the SLA demands it.
-- **Keep gold dimensions.** Over-aggregating loses what dashboards and Genie need to filter by.
+Tagged **[invariant]** or **[default]** (see Invariants and stack defaults).
+
+- [default] **Land raw, append-only, keep it.** Bronze is your replay log; never mutate it.
+- [default] **Pick the dataset type first.** Append-only growth is a streaming table, changes by key are Auto CDC, whole-dataset recompute is a materialized view.
+- [invariant] **One business key, everywhere.** Auto CDC, `MERGE` and dedup all hinge on it.
+- [default] **Serverless first.** Leave out cluster settings; justify classic with a named blocker.
+- [invariant] **Quality gates are part of the pipeline.** A failed critical expectation must stop promotion.
+- [invariant] **Make every task retry-safe before adding retries.**
+- [default] **Parameterise catalog and schema.** Never hardcode them; use bundle variables.
+- [default] **Triggered before continuous.** Move to continuous only when the SLA demands it.
+- [default] **Keep gold dimensions.** Over-aggregating loses what dashboards and Genie need to filter by.
 
 ## Best Practices
 
@@ -112,7 +124,7 @@ Follow these steps in order, filling `templates/pipeline-design.md` as you go.
 - **Expectations that only warn** let bad data reach consumers; use drop or fail for anything load-bearing.
 - **No backfill story.** Parameterise by date or run a one-time flow from day one.
 - **Hardcoded catalogs or schemas** in code or YAML break multi-environment deploys.
-- **Classic compute "by habit"**; it costs more and starts slower than serverless for most jobs.
+- **Classic compute "by habit"** (a stack default): it costs more and starts slower than serverless for most jobs. Classic or GPU compute with a named reason, such as training, is fine.
 
 ## Safety
 
